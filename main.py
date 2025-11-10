@@ -18,8 +18,9 @@ for i, row in df.iterrows():
         break
 
 print("\nAll Transactions:")
-for t in Alltransactions[:5]:
+for i, t in enumerate(Alltransactions[:5]):
     print(t)
+    Alltransactions[i] = list(set(t))
 
 
 # Sayed
