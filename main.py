@@ -3,6 +3,7 @@ import time
 from collections import Counter
 
 import pandas as pd
+from graphviz import Digraph
 
 # Faramawy
 file_path = "Horizontal_Format.xlsx"
@@ -25,18 +26,23 @@ for i, t in enumerate(Alltransactions[:5]):
 
 
 # Sayed
-def build_tree(trans, minsup):
-    d = Counter(i for t in trans for i in t if i)
-    d = {k: v for k, v in d.items() if v >= minsup}
+def build_tree(transactions, minsup):
+    # Count item frequencies
+    freq = Counter(i for t in transactions for i in t if i)
+    freq = {k: v for k, v in freq.items() if v >= minsup}
+
     root = {}
-    for t in trans:
-        items = [i for i in sorted(t, key=lambda x: -d.get(x, 0)) if i in d]
+    for t in transactions:
+        items = [i for i in t if i in freq]
+        items.sort(key=lambda x: (-freq[x], x))
         cur = root
         for i in items:
-            cur[i] = cur.get(i, [0, {}])
+            if i not in cur:
+                cur[i] = [0, {}]
             cur[i][0] += 1
             cur = cur[i][1]
-    return root, d
+
+    return root, freq
 
 
 # Zeyad
@@ -59,9 +65,47 @@ def mine(tree, d, prefix, minsup, res):
             mine(t2, d2, new, minsup, res)
 
 
+def print_tree_pretty(tree, prefix=""):
+    items = list(tree.items())
+    for i, (item, value) in enumerate(items):
+        count, children = value
+        connector = "└── " if i == len(items) - 1 else "├── "
+        print(prefix + connector + f"{item} ({count})")
+        extension = "    " if i == len(items) - 1 else "│   "
+        print_tree_pretty(children, prefix + extension)
+
+
+def visualize_fp_tree(tree, graph=None, parent_name="Root"):
+    if graph is None:
+        graph = Digraph(format="png")
+        graph.attr(rankdir="LR")
+        graph.attr(
+            "node",
+            shape="circle",
+            style="filled",
+            color="lightgrey",
+            fontname="Helvetica",
+        )
+        graph.node("Root", "Root")
+
+    for item, (count, children) in tree.items():
+        node_label = f"{item}:{count}"
+        node_id = f"{item}_{id(children)}"
+        graph.node(node_id, node_label)
+        graph.edge(parent_name, node_id)
+        visualize_fp_tree(children, graph, node_id)
+
+    return graph
+
+
 # Medhat
 min_sup = 3
 root, d = build_tree(Alltransactions, min_sup)
+print("\nFP-Tree:\nroot")
+print_tree_pretty(root)
+graph = visualize_fp_tree(root)
+graph.render("fp_tree_horizontal", view=True)
+
 frequentCounts = {}
 
 mine(root, d, set(), min_sup, frequentCounts)
