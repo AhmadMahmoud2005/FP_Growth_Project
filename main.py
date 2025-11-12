@@ -6,7 +6,6 @@ import pandas as pd
 
 # Faramawy
 file_path = "Horizontal_Format.xlsx"
-# علشان اختلاف الحروف df.columns = df.columns.str.lower()
 df = pd.read_excel(file_path)
 Alltransactions = []
 
@@ -27,9 +26,9 @@ for i, t in enumerate(Alltransactions[:5]):
 
 # Sayed
 def build_tree(trans, minsup):
-    d = Counter(i for t in trans for i in t if i)  # عد كل العناصر
-    d = {k: v for k, v in d.items() if v >= minsup}  # شيل العناصر القليلة
-    root = {}  # الجذرroot = شجرة فاضية
+    d = Counter(i for t in trans for i in t if i)
+    d = {k: v for k, v in d.items() if v >= minsup}
+    root = {}
     for t in trans:
         items = [i for i in sorted(t, key=lambda x: -d.get(x, 0)) if i in d]
         cur = root
@@ -43,8 +42,7 @@ def build_tree(trans, minsup):
 # Zeyad
 def mine(tree, d, prefix, minsup, res):
     for i, v in d.items():
-        new = prefix | {i}  # بيضيف للمجموعة الحالية
-        # بيخزن المجموعة (L1,L2,L3,وكدا) في res ك forzenset علشان متتغيرش
+        new = prefix | {i}
         res[frozenset(new)] = v
         paths = []
 
@@ -148,6 +146,8 @@ for i in strongRules:
     print(f"   Confidence: {i['Confidence']:.4f}")
     print(f"   Lift      : {i['Lift']:.4f}")
     print("-----------------------------------------------------")
+
+# Abdulrahman
 min_sups = [2, 3]
 min_confs = [0.6, 0.8]
 print("\n test diffrent parameter")
